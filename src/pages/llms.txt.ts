@@ -32,7 +32,7 @@ MareSì è sviluppata da Koucee. Il titolare del trattamento dei dati è Totel M
 ## Altro
 
 - [Sito di MareSì](https://maresi.app/)
-- [Privacy](https://maresi.app/privacy)
+- [Privacy](https://maresi.app/privacy/)
 - [Koucee](https://www.koucee.com)
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

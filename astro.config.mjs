@@ -4,6 +4,6 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://maresi.app',
   trailingSlash: 'ignore',
-  build: { format: 'file' },
+  build: { format: 'directory' },
   integrations: [sitemap()],
 });
