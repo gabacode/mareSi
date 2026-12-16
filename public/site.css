@@ -53,11 +53,20 @@
   .hero--split .hero-stage { margin-bottom: var(--s-7); }
 }
 
-#come-funziona .panel { --p-h: 336px; }
-.step-device { --ax: calc(50% - 140px); --ay: 40px; }
-@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ax: calc(50% - 140px); --ay-sm: 24px; } }
-@media (min-width: 640px) and (max-width: 1279px) { #come-funziona { --h: 2 } }
-@media (min-width: 640px) and (max-width: 1023px) { #come-funziona .panel { --p-h: calc((200svh - 920px) / 3); } }
+/* how it works: pinned-chapters. At rest each step's phone rises from the foot of its painted panel;
+   live, the three panels share one frame and the phone stands whole in it, sized to the frame's height. */
+#come-funziona .step-visual > .panel { --p-h: min(30svh, 300px); }
+.step-device { --ax: calc(50% - 140px); --ay: 32px; }
+@media (max-width: 639px) {
+  main > #come-funziona:not(.is-live) { min-height: 200vh; min-height: 200lvh; }
+  #come-funziona .step-visual > .panel { --p-h: max(240px, calc((200lvh - 664px) / 3)); }
+}
+#come-funziona.is-live .mo-pc__visuals { aspect-ratio: auto; height: min(calc(100svh - 176px), 660px); max-height: none; padding: 0; container-type: size; }
+#come-funziona.is-live .step-visual > .panel { --p-h: 100%; --p-r: 0; height: 100%; border-radius: 0; }
+#come-funziona.is-live .step-visual .stage { -webkit-mask: none; mask: none; }
+#come-funziona.is-live .step-device { left: calc(50% - 21.2cqh); top: 7cqh; }
+#come-funziona.is-live .step-device .device { width: 42.4cqh; height: 86cqh; padding: 1.2cqh; border-radius: 5cqh; }
+#come-funziona.is-live .step-device .device__screen { border-radius: 3.8cqh; }
 
 .dati-text > * + * { margin-top: var(--s-5); }
 .legend { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: var(--s-3); }

@@ -74,13 +74,13 @@ const press = [
 <Base
   title="MareSì: l'app delle spiagge balneabili in Italia"
   description={`Scopri se una spiaggia è balneabile: ${number(stats.areas)} aree di mare e di lago con l'ultima analisi del Ministero della Salute. Gratis su Android e sul web.`}
-  moments={['counter-rolls']}
+  moments={['pinned-chapters', 'counter-rolls']}
 >
 <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 <!-- type: software
      deal: hero split, nav nav-centre (its words removed at the client's request), close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark the client's dolphin logo, palette the client's own blues (start.mjs brand), type geist, radius round, ground painting
-     effect: gradient-mesh in the hero frame, behind the client's phone (a CSS 3D model the client asked for); card grounds painterly-landscape in #come-funziona
-     moments: counter-rolls in #dati (iris-opens dealt first, dealt again: its ring caused a 0.4 layout shift) -->
+     effect: gradient-mesh in the hero frame, behind the client's phone (a CSS 3D model the client asked for); painterly-landscape grounds under the phones in #come-funziona
+     moments: pinned-chapters in #come-funziona (asked for by the client: one phone holds while its screen follows the steps); counter-rolls in #dati (iris-opens dealt first, dealt again: its ring caused a 0.4 layout shift) -->
 <header class="nav nav--simple">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Vai al contenuto</a>
@@ -129,55 +129,59 @@ const press = [
     </div></div>
   </section>
 
-  <section class="section" id="come-funziona" style="--hm: 2" aria-labelledby="come-h">
-    <div class="wrap">
-      <div class="section-head">
+  <section class="section" id="come-funziona" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="come-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
         <h2 id="come-h">Come si usa MareSì, in tre passi</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Cerca una spiaggia o un comune</h3>
+            <p>Scrivi un nome, come Mondello, oppure tocca Vicino a me per le spiagge intorno a te.</p>
+            <figure class="mo-pc__visual step-visual">
+              <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="21">
+                <div class="stage stage--fade-b">
+                  <div class="at-rise step-device">
+                    <div class="device" role="img" aria-label="La ricerca di MareSì con le spiagge di Mondello, tutte balneabili">
+                      <div class="device__screen"><Image src={ricerca} alt="" {...screen} data-source="client" data-subject="la ricerca nell'app MareSì" /></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Guarda i colori sulla mappa</h3>
+            <p>Ogni area è disegnata sulla costa: azzurra se è balneabile, rossa o arancione se è vietata.</p>
+            <figure class="mo-pc__visual step-visual">
+              <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="34">
+                <div class="stage stage--fade-b">
+                  <div class="at-rise step-device">
+                    <div class="device" role="img" aria-label="La mappa di MareSì sulla costa di Palermo, con le aree colorate">
+                      <div class="device__screen"><Image src={mappaPalermo} alt="" {...screen} data-source="client" data-subject="la mappa di Palermo nell'app MareSì" /></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Leggi l'analisi delle acque</h3>
+            <p>I batteri misurati, i limiti di legge e la data del campione, per ogni spiaggia.</p>
+            <figure class="mo-pc__visual step-visual">
+              <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="55">
+                <div class="stage stage--fade-b">
+                  <div class="at-rise step-device">
+                    <div class="device" role="img" aria-label="La scheda di una spiaggia in MareSì: balneabile, con la data dell'ultima analisi">
+                      <div class="device__screen"><Image src={spiaggia} alt="" {...screen} data-source="client" data-subject="la scheda di una spiaggia nell'app MareSì" /></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+          </li>
+        </ol>
       </div>
-      <div class="grid">
-        <article class="card card--row card--open span-4">
-          <span class="step-num">1</span>
-          <h3>Cerca una spiaggia o un comune</h3>
-          <p>Scrivi un nome, come Mondello, oppure tocca Vicino a me per le spiagge intorno a te.</p>
-          <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="21">
-            <div class="stage stage--fade-b">
-              <div class="at-rise step-device">
-                <div class="device" role="img" aria-label="La ricerca di MareSì con le spiagge di Mondello, tutte balneabili">
-                  <div class="device__screen"><Image src={ricerca} alt="" {...screen} data-source="client" data-subject="la ricerca nell'app MareSì" /></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">2</span>
-          <h3>Guarda i colori sulla mappa</h3>
-          <p>Ogni area è disegnata sulla costa: azzurra se è balneabile, rossa o arancione se è vietata.</p>
-          <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="34">
-            <div class="stage stage--fade-b">
-              <div class="at-rise step-device">
-                <div class="device" role="img" aria-label="La mappa di MareSì sulla costa di Palermo, con le aree colorate">
-                  <div class="device__screen"><Image src={mappaPalermo} alt="" {...screen} data-source="client" data-subject="la mappa di Palermo nell'app MareSì" /></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4">
-          <span class="step-num">3</span>
-          <h3>Leggi l'analisi delle acque</h3>
-          <p>I batteri misurati, i limiti di legge e la data del campione, per ogni spiaggia.</p>
-          <div class="panel" data-fx="painterly-landscape" data-fx-palette='{"accent":"#3399cc"}' data-fx-seed="55">
-            <div class="stage stage--fade-b">
-              <div class="at-rise step-device">
-                <div class="device" role="img" aria-label="La scheda di una spiaggia in MareSì: balneabile, con la data dell'ultima analisi">
-                  <div class="device__screen"><Image src={spiaggia} alt="" {...screen} data-source="client" data-subject="la scheda di una spiaggia nell'app MareSì" /></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
+      <div class="mo-pc__visuals frame"></div>
     </div>
   </section>
 
