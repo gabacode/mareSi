@@ -1,4 +1,5 @@
 ---
+import { PLAY_STORE, WEB_APP, DATA_REPO, PORTALE, SAMPLE_BEACH, getStats } from '../lib/site';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import mappaItalia from '../assets/screens/mappa-italia.png';
@@ -8,35 +9,7 @@ import spiaggia from '../assets/screens/spiaggia.png';
 import minimappa from '../assets/screens/minimappa.png';
 import mediterraneo from '../assets/press/ilMediterraneo24.png';
 
-const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.koucee.maresi';
-const WEB_APP = 'https://web.maresi.app';
-const DATA_REPO = 'https://github.com/gabacode/mareSi_updater';
-const PORTALE = 'https://www.portaleacque.salute.gov.it/PortaleAcquePubblico/';
-const SAMPLE_BEACH = 2384;
-
-const fallback = {
-  areas: 4743,
-  regions: 19,
-  status: { open: 4556, pollution: 97, other: 90 },
-  sample: { nome: 'Anti Piazza Valdesi', comune: 'Palermo', sigla: 'PA', ec: 10, ei: 10, limEc: 500, limEi: 200, data: '05/10/2026', start: '2026-05-01', end: '2026-10-31' },
-};
-let stats = fallback;
-try {
-  const response = await fetch('https://api.maresi.app/v2/areas');
-  const data = await response.json();
-  const beach = data.areas.find((area: { CODICE: number }) => area.CODICE === SAMPLE_BEACH);
-  const withStatus = (...codes: number[]) => data.areas.filter((area: { stato: number }) => codes.includes(area.stato)).length;
-  stats = {
-    areas: data.areas.length,
-    status: { open: withStatus(1), pollution: withStatus(4, 8), other: withStatus(6) },
-    regions: new Set(data.areas.map((area: { regione: number }) => area.regione)).size,
-    sample: beach && beach.ultimaAnalisi
-      ? { nome: beach.nome, comune: beach.comune, sigla: beach.siglaProvincia, ec: beach.valoreEc, ei: beach.valoreEi, limEc: beach.limiteEc, limEi: beach.limiteEi, data: beach.ultimaAnalisi, start: beach.dataInizioStagioneBalneare, end: beach.dataFineStagioneBalneare }
-      : fallback.sample,
-  };
-} catch {
-  stats = fallback;
-}
+const stats = await getStats();
 
 const number = (value: number) => new Intl.NumberFormat('it-IT', { useGrouping: 'always' }).format(value);
 const dateLong = (value: Date) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' }).format(value);
@@ -52,20 +25,60 @@ const season = inSeason
   : `Stagione chiusa. La stagione ${seasonYear} è andata dal ${dayMonth(stats.sample.start)} al ${dayMonth(stats.sample.end)}.`;
 const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as const, quality: 80 };
+const KOUCEE = 'https://www.koucee.com';
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'MobileApplication',
-  name: 'MareSì',
-  description: "L'app sulla qualità delle acque di balneazione in Italia, con le analisi del Ministero della Salute.",
-  url: 'https://maresi.app/',
-  downloadUrl: PLAY_STORE,
-  installUrl: PLAY_STORE,
-  operatingSystem: 'Android 7.0',
-  applicationCategory: 'TravelApplication',
-  inLanguage: 'it',
-  image: 'https://maresi.app/icon.png',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-  author: { '@type': 'Organization', name: 'Koucee', url: 'https://www.koucee.com' },
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${KOUCEE}/#org`,
+      name: 'Koucee',
+      url: KOUCEE,
+      sameAs: ['https://www.instagram.com/kouceestudio/', 'https://www.facebook.com/koucee'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://maresi.app/#website',
+      url: 'https://maresi.app/',
+      name: 'MareSì',
+      alternateName: ['MareSì App', 'MareSì App - Acque di Balneazione'],
+      inLanguage: 'it',
+      publisher: { '@id': `${KOUCEE}/#org` },
+    },
+    {
+      '@type': 'MobileApplication',
+      '@id': 'https://maresi.app/#android',
+      name: 'MareSì',
+      description: "L'app sulla qualità delle acque di balneazione in Italia, con le analisi del Ministero della Salute.",
+      url: 'https://maresi.app/',
+      downloadUrl: PLAY_STORE,
+      installUrl: PLAY_STORE,
+      operatingSystem: 'Android 7.0',
+      applicationCategory: 'TravelApplication',
+      inLanguage: 'it',
+      image: 'https://maresi.app/icon.png',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      author: { '@id': `${KOUCEE}/#org` },
+      isPartOf: { '@id': 'https://maresi.app/#website' },
+      sameAs: [PLAY_STORE, WEB_APP],
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${WEB_APP}/#app`,
+      name: 'MareSì',
+      description: "La versione web di MareSì: mappa e analisi delle acque di balneazione in Italia, dal browser.",
+      url: `${WEB_APP}/`,
+      browserRequirements: 'Un browser aggiornato',
+      operatingSystem: 'Web',
+      applicationCategory: 'TravelApplication',
+      inLanguage: 'it',
+      image: 'https://maresi.app/icon.png',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      author: { '@id': `${KOUCEE}/#org` },
+      isPartOf: { '@id': 'https://maresi.app/#website' },
+      sameAs: ['https://maresi.app/'],
+    },
+  ],
 };
 const press = [
   { outlet: 'Palermo Today', url: 'https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html', action: "Leggi l'articolo", logo: { src: '/images/press/palermo-today.svg', width: 246, height: 30 } },
@@ -74,7 +87,7 @@ const press = [
 ];
 ---
 <Base
-  title="MareSì: l'app delle spiagge balneabili in Italia"
+  title="MareSì App - Acque di Balneazione"
   description={`Scopri se una spiaggia è balneabile: ${number(stats.areas)} aree di mare e di lago con l'ultima analisi del Ministero della Salute. Gratis su Android e sul web.`}
   moments={['counter-rolls']}
 >
