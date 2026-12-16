@@ -113,15 +113,25 @@
 @media (max-width: 1023px) { .quality { padding: var(--s-6); } .dati-text > * + * { margin-top: var(--s-4); } }
 @media (max-width: 639px) { .quality { padding: var(--s-5); } .quality__name { font-size: 24px; } .quality__map { height: 140px; } }
 
-.press-list { list-style: none; padding: 0; margin: var(--s-8) 0 0; row-gap: var(--s-8); }
-.press-item { display: grid; justify-items: center; align-content: start; gap: var(--s-5); text-align: center; color: var(--ink); text-decoration: none; }
-.press-item__logo { display: flex; align-items: center; justify-content: center; height: 56px; }
-.press-item__logo img { display: block; height: 44px; width: auto; filter: grayscale(1); opacity: .72; transition: filter 200ms var(--ease), opacity 200ms var(--ease); }
-.press-item:is(:hover, :focus-visible) .press-item__logo img { filter: none; opacity: 1; }
-.press-item__title { font: var(--display-weight) 28px/1.28 var(--font-display); letter-spacing: -0.015em; max-width: 30ch; text-wrap: balance; }
-.press-item__date { font-size: var(--t-small); color: var(--muted); }
-.press-item__action { font-weight: 500; color: var(--action); }
-@media (max-width: 639px) { .press-item__title { font-size: 18px; } .press-list { row-gap: var(--s-6); margin-top: var(--s-6); } .press-item { gap: var(--s-3); } .press-item__logo { height: 36px; } .press-item__logo img { height: 26px; } .press-item__action { font-size: var(--t-small); } }
+/* the press row: the two papers at one width on either side, TGR (the one that matters most) a little larger in the
+   exact middle; equal outer columns keep it centred whatever the logos' proportions. On a phone the three stack,
+   TGR still in the middle */
+.press-list { --side-w: clamp(160px, 19vw, 280px); --lead-h: clamp(52px, 4.6vw, 72px);
+  list-style: none; padding: 0; margin: var(--s-8) 0 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  column-gap: clamp(32px, 6vw, 112px); }
+.press-list > li:first-child { justify-self: end; }
+.press-list > li:last-child { justify-self: start; }
+.press-item { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--s-2); border-radius: var(--r-sm); }
+.press-item img { display: block; width: var(--side-w); height: auto; filter: grayscale(1); opacity: .72; transition: filter 200ms var(--ease), opacity 200ms var(--ease); }
+.press-item--lead img { width: auto; height: var(--lead-h); }
+.press-item:is(:hover, :focus-visible) img { filter: none; opacity: 1; }
+@media (max-width: 639px) {
+  .press-list { --side-w: 210px; --lead-h: 60px; grid-template-columns: 1fr; row-gap: var(--s-6); justify-items: center; }
+  .press-list > li:is(:first-child, :last-child) { justify-self: center; }
+}
+/* the press band is only the three logos, centred, with the same air above and below at every width */
+main > section#stampa { height: auto; min-height: 0; padding-block: clamp(56px, 8vw, 104px); }
+#stampa .press-list { margin: 0; }
 @media (max-width: 639px) { .hero .platform { margin-top: var(--s-3); } }
 
 .social-icon { width: 20px; height: 20px; display: block; }
@@ -144,11 +154,9 @@
   main > :is(section, .section):not(.hero, .section--hero), footer.closing { min-height: 0; }
   main > :is(section, .section).g2m > :is(.wrap, .container) { grid-template-rows: auto auto; row-gap: var(--s-8); }
 }
-/* on a desk the step cards grow with the screen and the press list sits in the middle of what the heading leaves */
+/* on a desk the step cards grow with the screen */
 @media (min-width: 1024px) {
   #come-funziona .panel { --p-h: clamp(336px, calc(100svh - 500px), 480px); }
-  #stampa > .wrap { display: flex; flex-direction: column; }
-  #stampa .press-list { margin-block: auto; }
 }
 
 /* the close ends the page in the hero's sea: the call to action in the sky, the swells rising from the links, the

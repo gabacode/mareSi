@@ -68,9 +68,9 @@ const jsonLd = {
   author: { '@type': 'Organization', name: 'Koucee', url: 'https://www.koucee.com' },
 };
 const press = [
-  { outlet: 'Palermo Today', title: "MareSì, l'app di due palermitani per tracciare i divieti di balneazione di tutte le spiagge d'Italia", url: 'https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html', action: "Leggi l'articolo", logo: { src: '/images/press/palermo-today.svg', width: 246, height: 30 } },
-  { outlet: 'TGR Sicilia', title: 'Maresì, una app per sapere se ti puoi fare il bagno', url: 'https://www.rainews.it/tgr/sicilia/video/2022/05/sic-maresi-app-sapere-puoi-fare-bagno-e79b1552-5f6a-49b4-9842-6d273eb4227f.html', action: 'Guarda il servizio', logo: { src: '/images/press/tgr-sicilia.svg', width: 84, height: 40 } },
-  { outlet: 'Il Mediterraneo 24', title: "Dov'è meglio fare il bagno? Te lo dice un'app", url: 'https://www.ilmediterraneo24.it/in-sicilia/sicilia/dove-meglio-fare-il-bagno-te-lo-dice-unapp/', action: "Leggi l'articolo", logo: null },
+  { outlet: 'Palermo Today', url: 'https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html', action: "Leggi l'articolo", logo: { src: '/images/press/palermo-today.svg', width: 246, height: 30 } },
+  { outlet: 'TGR Sicilia', lead: true, url: 'https://www.rainews.it/tgr/sicilia/video/2022/05/sic-maresi-app-sapere-puoi-fare-bagno-e79b1552-5f6a-49b4-9842-6d273eb4227f.html', action: 'Guarda il servizio', logo: { src: '/images/press/tgr-sicilia.svg', width: 84, height: 40 } },
+  { outlet: 'Il Mediterraneo 24', url: 'https://www.ilmediterraneo24.it/in-sicilia/sicilia/dove-meglio-fare-il-bagno-te-lo-dice-unapp/', action: "Leggi l'articolo", logo: null },
 ];
 ---
 <Base
@@ -235,23 +235,16 @@ const press = [
     </div>
   </section>
 
-  <section class="section" id="stampa" aria-labelledby="stampa-h">
+  <section class="section press-band" id="stampa" aria-labelledby="stampa-h">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="stampa-h">Dicono di noi</h2>
-      </div>
-      <ul class="press-list grid">
+      <h2 id="stampa-h" class="sr-only">Dicono di noi</h2>
+      <ul class="press-list">
         {press.map((item) => (
-          <li class="span-4">
-            <a class="press-item" href={item.url}>
-              <span class="press-item__logo">
-                {item.logo
-                  ? <img src={item.logo.src} alt={item.outlet} width={item.logo.width} height={item.logo.height} loading="lazy" />
-                  : <Image src={mediterraneo} alt={item.outlet} width={210} height={35} densities={[1, 2]} format="webp" />}
-              </span>
-              <span class="press-item__title">“{item.title}”</span>
-              <span class="press-item__date">{item.outlet}</span>
-              <span class="press-item__action">{item.action}</span>
+          <li>
+            <a class:list={['press-item', { 'press-item--lead': item.lead }]} href={item.url} aria-label={`${item.outlet}: ${item.action.toLowerCase()}`}>
+              {item.logo
+                ? <img src={item.logo.src} alt="" width={item.logo.width} height={item.logo.height} loading="lazy" />
+                : <Image src={mediterraneo} alt="" width={280} height={47} densities={[1, 2]} format="webp" />}
             </a>
           </li>
         ))}
