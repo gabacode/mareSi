@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maresi.app/sitemap-index.xml

@@ -44,10 +44,30 @@ const [day, month, year] = stats.sample.data.split('/').map(Number);
 const sampleDate = dateLong(new Date(Date.UTC(year, month - 1, day, 12)));
 const updated = dateLong(new Date(stats.version + 'Z'));
 const dayMonth = (iso: string) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }).format(new Date(iso + 'T12:00:00Z'));
-const season = `Stagione ${stats.sample.start.slice(0, 4)}: dal ${dayMonth(stats.sample.start)} al ${dayMonth(stats.sample.end)}`;
+const seasonYear = stats.sample.start.slice(0, 4);
+const now = Date.now();
+const inSeason = now >= Date.parse(stats.sample.start + 'T00:00:00Z') && now <= Date.parse(stats.sample.end + 'T23:59:59Z');
+const season = inSeason
+  ? `Stagione ${seasonYear}: dal ${dayMonth(stats.sample.start)} al ${dayMonth(stats.sample.end)}`
+  : `Stagione chiusa. La stagione ${seasonYear} è andata dal ${dayMonth(stats.sample.start)} al ${dayMonth(stats.sample.end)}.`;
 const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as const, quality: 80 };
 const edges = Array.from({ length: 12 }, (_, i) => i + 1);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'MareSì',
+  description: "L'app sulla qualità delle acque di balneazione in Italia, con le analisi del Ministero della Salute.",
+  url: 'https://maresi.app/',
+  downloadUrl: PLAY_STORE,
+  installUrl: PLAY_STORE,
+  operatingSystem: 'Android 7.0',
+  applicationCategory: 'TravelApplication',
+  inLanguage: 'it',
+  image: 'https://maresi.app/icon.png',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  author: { '@type': 'Organization', name: 'Koucee', url: 'https://koucee.com' },
+};
 const press = [
   { outlet: 'Palermo Today', title: "MareSì, l'app di due palermitani per tracciare i divieti di balneazione di tutte le spiagge d'Italia", url: 'https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html', action: "Leggi l'articolo", logo: { src: '/images/press/palermo-today.svg', width: 246, height: 30 } },
   { outlet: 'TGR Sicilia', title: 'Maresì, una app per sapere se ti puoi fare il bagno', url: 'https://www.rainews.it/tgr/sicilia/video/2022/05/sic-maresi-app-sapere-puoi-fare-bagno-e79b1552-5f6a-49b4-9842-6d273eb4227f.html', action: 'Guarda il servizio', logo: { src: '/images/press/tgr-sicilia.svg', width: 84, height: 40 } },
@@ -55,10 +75,11 @@ const press = [
 ];
 ---
 <Base
-  title="MareSì: l'app sulla qualità del mare in Italia"
+  title="MareSì: l'app delle spiagge balneabili in Italia"
   description={`Scopri se una spiaggia è balneabile: ${number(stats.areas)} aree di mare e di lago con l'ultima analisi del Ministero della Salute. Gratis su Android e sul web.`}
   moments={['counter-rolls']}
 >
+<script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 <!-- type: software
      deal: hero split, nav nav-centre (its words removed at the client's request), close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark the client's dolphin logo, palette the client's own blues (start.mjs brand), type geist, radius round, ground painting
      effect: gradient-mesh in the hero frame, behind the client's phone (a CSS 3D model the client asked for); card grounds painterly-landscape in #come-funziona
@@ -108,8 +129,8 @@ const press = [
           </div>
         </div>
         <div class="ly-float">
-          <div class="ly-float__row"><span class="ly-live">Portale Acque</span><span>giornalmente</span></div>
-          <div class="ly-float__title">Ultime rilevazioni: <span data-updated>{updated}</span></div>
+          <div class="ly-float__row"><span>Portale Acque</span><span>giornalmente</span></div>
+          <div class="ly-float__title">Dati aggiornati il <span data-updated>{updated}</span></div>
         </div>
       </div>
     </div></div>
@@ -171,10 +192,10 @@ const press = [
     <div class="wrap grid">
         <div class="span-5 dati-text">
           <h2 id="dati-h">I dati del Ministero della Salute. <span class="muted">Controllati giornalmente.</span></h2>
-          <p>MareSì legge giornalmente il Portale Acque: lo stato di ogni area di mare e di lago e le analisi di ogni campione.</p>
+          <p>MareSì legge giornalmente il Portale Acque: lo stato di ogni area di mare e di lago e le analisi di ogni campione. Dati aggiornati il <span data-updated>{updated}</span>.</p>
           <div class="stats" data-moment="counter-rolls">
-            <div class="stat"><p class="t-stat">{number(stats.areas)}</p><p class="t-small muted">aree di balneazione</p></div>
-            <div class="stat"><p class="t-stat">{stats.regions}</p><p class="t-small muted">regioni</p></div>
+            <div class="stat"><p class="t-stat">{number(stats.areas)}</p><p class="t-small muted"><span class="sr-only">{number(stats.areas)} </span>aree di balneazione</p></div>
+            <div class="stat"><p class="t-stat">{stats.regions}</p><p class="t-small muted"><span class="sr-only">{stats.regions} </span>regioni</p></div>
           </div>
           <ul class="legend">
             <li><span class="legend__dot legend__dot--open" aria-hidden="true"></span>Balneabile</li>
@@ -184,16 +205,17 @@ const press = [
           <p class="dati-links"><a class="link" href={PORTALE}>Apri il Portale Acque</a><a class="link" href={DATA_REPO}>Accedi ai dati</a></p>
         </div>
         <div class="span-6 start-7">
-          <div class="quality" role="img" aria-label={`L'ultima analisi di ${titleCase(stats.sample.nome)}: E. coli ${stats.sample.ec} su un limite di ${stats.sample.limEc}, enterococchi ${stats.sample.ei} su ${stats.sample.limEi}`}>
+          <div class="quality">
             <div class="quality__head">
               <p class="quality__place">{titleCase(stats.sample.comune)} ({stats.sample.sigla})</p>
-              <p class="quality__name">{titleCase(stats.sample.nome)}</p>
+              <h3 class="quality__name">{titleCase(stats.sample.nome)}</h3>
               <p class="quality__status"><span class="legend__dot legend__dot--open" aria-hidden="true"></span>Balneabile</p>
               <p class="quality__meta">Ultima analisi: {sampleDate}</p>
               <p class="quality__meta">{season}</p>
             </div>
-            <Image class="quality__map" src={minimappa} alt="" widths={[524, 1048]} sizes="(max-width: 639px) 294px, 524px" format="webp" quality={80} data-source="client" data-subject="la mappa di una spiaggia nell'app MareSì" />
+            <a class="quality__maplink" href={`${WEB_APP}/map?loc=${SAMPLE_BEACH}`} aria-label={`Mostra ${titleCase(stats.sample.nome)} sulla mappa`}><Image class="quality__map" src={minimappa} alt="" widths={[524, 1048]} sizes="(max-width: 639px) 294px, 524px" format="webp" quality={80} data-source="client" data-subject="la mappa di una spiaggia nell'app MareSì" /></a>
             <table class="quality__table">
+              <caption class="sr-only">{`Ultima analisi di ${titleCase(stats.sample.nome)}, ${sampleDate}`}</caption>
               <thead><tr><th scope="col">Batteri</th><th scope="col">Valore</th><th scope="col">Limite</th></tr></thead>
               <tbody>
                 <tr><td>E. coli</td><td>{stats.sample.ec}</td><td>{stats.sample.limEc}</td></tr>
@@ -250,7 +272,7 @@ const press = [
         </div>
         <div class="span-2 footer__col"><h3>Funzioni</h3><ul><li><a href="#come-funziona">Come si usa</a></li><li><a href={WEB_APP}>Apri l'app web</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Dati</h3><ul><li><a href={PORTALE}>Apri il Portale Acque</a></li><li><a href={DATA_REPO}>Accedi ai dati</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Stampa</h3><ul><li><a href="#stampa">Dicono di noi</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Stampa</h3><ul><li><a href="#stampa">Dicono di noi</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Koucee &nbsp; <a href="/privacy">Privacy</a></span>
@@ -269,5 +291,17 @@ fetch('https://api.maresi.app/v2/database/info').then(r => r.ok ? r.json() : nul
   const text = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' }).format(new Date(info.timestamp + 'Z'));
   document.querySelectorAll('[data-updated]').forEach(el => { el.textContent = text; });
 }).catch(() => {});
+</script>
+<script is:inline>
+(() => {
+  const it = { 'Pause animation': "Metti in pausa l'animazione", 'Play animation': "Riprendi l'animazione" };
+  const fix = (btn) => { const l = btn.getAttribute('aria-label'); if (it[l]) { btn.setAttribute('aria-label', it[l]); btn.title = it[l]; } };
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'attributes' && r.target.classList && r.target.classList.contains('loop-pause')) fix(r.target);
+      r.addedNodes && r.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.classList.contains('loop-pause')) fix(n); n.querySelectorAll && n.querySelectorAll('.loop-pause').forEach(fix); } });
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
+})();
 </script>
 </Base>
