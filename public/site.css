@@ -7,66 +7,36 @@
 
 .hero { position: relative; }
 .hero > .wrap { position: relative; z-index: 1; }
-.hero.hero--split { background: url(/images/wave.svg) left bottom / 100% 96px no-repeat; }
+
+/* the hero stands in an illustrated sea (public/images/sea/hero.svg as its CSS background, under the sky) with the
+   phone flat beside the words; the sea's foot is the page's white, so it breaks into the next section */
+.hero--sea { --sea-h: 50%; overflow: clip;
+  background: url(/images/sea/hero.svg) center bottom / 100% var(--sea-h) no-repeat,
+    radial-gradient(50% 46% at 78% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f7fcff 0%, #e8f5fc 52%, #d3ecf8 100%); }
+.hero--sea .hero__grid { align-items: start; }
+.hero--sea .hero__media { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.hero-phone { display: flex; justify-content: center; }
+.hero-phone .device { flex: none; width: 272px; height: 560px; box-shadow: 0 0 0 1px rgba(18, 34, 44, .25), 0 32px 64px -24px rgba(8, 47, 75, .5); }
+@media (min-width: 1024px) and (max-width: 1279px) { .hero--sea { --sea-h: 42%; } .hero--sea .hero__text { grid-column: 1 / span 6; } }
+@media (max-width: 1023px) { .hero-phone { width: 100%; } .hero-phone .device { width: 224px; height: 460px; } }
+@media (max-width: 639px) {
+  .hero--sea { --sea-h: 46%; }
+  .hero-phone .device { height: clamp(200px, calc(100svh - 520px), 336px); width: auto; aspect-ratio: 164 / 336; padding: 6px; border-radius: 26px; }
+  .hero-phone .device__screen { border-radius: 20px; }
+}
 
 .platform { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin: var(--s-6) 0 0; font-size: var(--t-small); color: var(--muted); }
 .platform__item { display: inline-flex; align-items: center; gap: var(--s-2); }
 .platform__item img { display: block; height: 16px; width: auto; }
 .closing .platform { margin-top: var(--s-4); }
 
-.hero-stage { overflow: hidden; }
-.phone3d-wrap { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.phone3d { --s: 1; position: relative; width: 280px; height: 570px; perspective: 1600px; transform: translateX(16px) scale(var(--s)); }
-.phone3d__body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(9deg) rotateY(-24deg) rotateZ(3deg); }
-.phone3d__edge { position: absolute; inset: 0; border-radius: 42px; transform: translateZ(var(--z));
-  background: linear-gradient(90deg, #36586d 0%, #1b3341 18%, #12222c 50%, #1b3341 82%, #4a7088 100%); }
-.phone3d__back { position: absolute; inset: 0; border-radius: 42px; background: #12222c; transform: translateZ(-13px) rotateY(180deg); }
-.phone3d__key { position: absolute; left: 274px; width: 13px; border-radius: 3px; background: #4a7088; transform: translateZ(-6.5px) rotateY(90deg); }
-.phone3d__key--power { top: 150px; height: 58px; }
-.phone3d__key--volume { top: 232px; height: 96px; }
-.phone3d__face { position: absolute; inset: 0; padding: 9px; border-radius: 42px; background: #0a141b; box-shadow: inset 0 0 0 1.5px #3c6077; transform: translateZ(0.5px); }
-.phone3d__screen { width: 100%; height: 100%; overflow: hidden; border-radius: 33px; background: #ffffff; }
-.phone3d__screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.phone3d__camera { position: absolute; top: 21px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #05090c; box-shadow: 0 0 0 2px rgba(10, 20, 27, .6); }
-.phone3d__glare { position: absolute; inset: 9px; border-radius: 33px; pointer-events: none;
-  background: linear-gradient(118deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .08) 24%, rgba(255, 255, 255, 0) 42%); }
-.phone3d__shadow { position: absolute; left: 4%; right: 18%; bottom: -46px; height: 34px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(10, 30, 45, .34), rgba(10, 30, 45, 0)); filter: blur(4px); }
-@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
-  .phone3d__body { animation: phone-float 9s ease-in-out infinite; }
-  .phone3d__shadow { animation: shadow-float 9s ease-in-out infinite; }
-  .hero-stage:has(.loop-pause.is-paused) :is(.phone3d__body, .phone3d__shadow) { animation-play-state: paused; }
-}
-@keyframes phone-float {
-  0%, 100% { transform: translateY(0) rotateX(9deg) rotateY(-24deg) rotateZ(3deg); }
-  50% { transform: translateY(-16px) rotateX(6deg) rotateY(-15deg) rotateZ(1.5deg); }
-}
-@keyframes shadow-float {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(.88); opacity: .75; }
-}
-@media (max-width: 1279px) { .phone3d { --s: .9; transform: translateX(12px) scale(var(--s)); } }
-@media (max-width: 1023px) { .phone3d { --s: .62; transform: scale(var(--s)); } }
-@media (max-width: 639px) {
-  .phone3d-wrap { place-items: start center; padding-top: var(--s-5); }
-  .phone3d { --s: .66; transform-origin: top center; }
-  .hero--split .hero-stage { margin-bottom: var(--s-7); }
-}
-
-/* how it works: pinned-chapters. At rest each step's phone rises from the foot of its painted panel;
-   live, the three panels share one frame and the phone stands whole in it, sized to the frame's height. */
-#come-funziona .step-visual > .panel { --p-h: min(30svh, 300px); }
-.step-device { --ax: calc(50% - 140px); --ay: 32px; }
-@media (max-width: 639px) {
-  main > #come-funziona:not(.is-live) { min-height: 200vh; min-height: 200lvh; }
-  #come-funziona .step-visual > .panel { --p-h: max(240px, calc((200lvh - 664px) / 3)); }
-}
-#come-funziona.is-live .mo-pc__visuals { aspect-ratio: auto; height: min(calc(100svh - 176px), 660px); max-height: none; padding: 0; container-type: size; }
-#come-funziona.is-live .step-visual > .panel { --p-h: 100%; --p-r: 0; height: 100%; border-radius: 0; }
-#come-funziona.is-live .step-visual .stage { -webkit-mask: none; mask: none; }
-#come-funziona.is-live .step-device { left: calc(50% - 21.2cqh); top: 7cqh; }
-#come-funziona.is-live .step-device .device { width: 42.4cqh; height: 86cqh; padding: 1.2cqh; border-radius: 5cqh; }
-#come-funziona.is-live .step-device .device__screen { border-radius: 3.8cqh; }
+#come-funziona .panel { --p-h: 336px; }
+#come-funziona .panel--sea { background: url(/images/sea/panel.svg) center bottom / 100% 44% no-repeat, linear-gradient(180deg, #f4fbfe 0%, #dcf0f9 100%); }
+.step-device { --ax: calc(50% - 140px); --ay: 40px; }
+@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ax: calc(50% - 140px); --ay-sm: 24px; } }
+@media (min-width: 640px) and (max-width: 1279px) { #come-funziona { --h: 2 } }
+@media (min-width: 640px) and (max-width: 1023px) { #come-funziona .panel { --p-h: calc((200svh - 920px) / 3); } }
 
 .dati-text > * + * { margin-top: var(--s-5); }
 .legend { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: var(--s-3); }
