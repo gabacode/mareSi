@@ -17,6 +17,7 @@ const SAMPLE_BEACH = 2384;
 const fallback = {
   areas: 4743,
   regions: 19,
+  status: { open: 4556, pollution: 97, other: 90 },
   sample: { nome: 'Anti Piazza Valdesi', comune: 'Palermo', sigla: 'PA', ec: 10, ei: 10, limEc: 500, limEi: 200, data: '05/10/2026', start: '2026-05-01', end: '2026-10-31' },
 };
 let stats = fallback;
@@ -24,8 +25,10 @@ try {
   const response = await fetch('https://api.maresi.app/v2/areas');
   const data = await response.json();
   const beach = data.areas.find((area: { CODICE: number }) => area.CODICE === SAMPLE_BEACH);
+  const withStatus = (...codes: number[]) => data.areas.filter((area: { stato: number }) => codes.includes(area.stato)).length;
   stats = {
     areas: data.areas.length,
+    status: { open: withStatus(1), pollution: withStatus(4, 8), other: withStatus(6) },
     regions: new Set(data.areas.map((area: { regione: number }) => area.regione)).size,
     sample: beach && beach.ultimaAnalisi
       ? { nome: beach.nome, comune: beach.comune, sigla: beach.siglaProvincia, ec: beach.valoreEc, ei: beach.valoreEi, limEc: beach.limiteEc, limEi: beach.limiteEi, data: beach.ultimaAnalisi, start: beach.dataInizioStagioneBalneare, end: beach.dataFineStagioneBalneare }
@@ -106,9 +109,11 @@ const press = [
         </p>
       </div>
       <div class="hero__media span-6 start-7 hero-phone" data-visual>
-        <div class="device" role="img" aria-label="Un telefono Android con la mappa di MareSì: la costa italiana disegnata dalle aree di balneazione, azzurre dove si può fare il bagno">
-          <div class="device__screen"><Image src={mappaItalia} alt="" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" /></div>
+        <div class="device live-app" data-live-app={WEB_APP}>
+          <div class="device__screen"><Image src={mappaItalia} alt="La mappa di MareSì: la costa italiana disegnata dalle aree di balneazione, azzurre dove si può fare il bagno" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" /></div>
+          <button class="btn btn--primary live-app__open" type="button" hidden>Prova l'app qui</button>
         </div>
+        <button class="live-app__close" type="button" hidden>Chiudi l'app</button>
       </div>
     </div></div>
   </section>
@@ -175,9 +180,9 @@ const press = [
             <div class="stat"><p class="t-stat">{stats.regions}</p><p class="t-small muted"><span class="sr-only">{stats.regions} </span>regioni</p></div>
           </div>
           <ul class="legend">
-            <li><span class="legend__dot legend__dot--open" aria-hidden="true"></span>Balneabile</li>
-            <li><span class="legend__dot legend__dot--pollution" aria-hidden="true"></span>Temporaneamente vietata per inquinamento</li>
-            <li><span class="legend__dot legend__dot--other" aria-hidden="true"></span>Temporaneamente vietata per altri motivi</li>
+            <li><span class="legend__count">{number(stats.status.open)}</span> <span class="legend__dot legend__dot--open" aria-hidden="true"></span>Balneabile</li>
+            <li><span class="legend__count">{number(stats.status.pollution)}</span> <span class="legend__dot legend__dot--pollution" aria-hidden="true"></span>Temporaneamente vietata per inquinamento</li>
+            <li><span class="legend__count">{number(stats.status.other)}</span> <span class="legend__dot legend__dot--other" aria-hidden="true"></span>Temporaneamente vietata per altri motivi</li>
           </ul>
           <p class="dati-links"><a class="link" href={PORTALE}>Apri il Portale Acque</a><a class="link" href={DATA_REPO}>Accedi ai dati</a></p>
         </div>
@@ -263,4 +268,39 @@ const press = [
 </footer>
 
 
+<script>
+  const device = document.querySelector<HTMLElement>('[data-live-app]');
+  const open = device?.querySelector<HTMLButtonElement>('.live-app__open');
+  const close = device?.parentElement?.querySelector<HTMLButtonElement>('.live-app__close');
+  const screen = device?.querySelector<HTMLElement>('.device__screen');
+  const wide = window.matchMedia('(min-width: 1024px) and (min-height: 640px)');
+  if (device && open && close && screen) {
+    let frame: HTMLIFrameElement | null = null;
+    const shut = () => {
+      frame?.remove();
+      frame = null;
+      device.classList.remove('is-live');
+      close.hidden = true;
+      open.hidden = !wide.matches;
+    };
+    open.addEventListener('click', () => {
+      frame = document.createElement('iframe');
+      frame.className = 'live-app__frame';
+      frame.title = "MareSì, l'app web";
+      frame.allow = 'geolocation';
+      frame.src = device.dataset.liveApp + '/';
+      frame.addEventListener('load', () => device.classList.add('is-live'), { once: true });
+      screen.append(frame);
+      open.hidden = true;
+      close.hidden = false;
+      frame.focus();
+    });
+    close.addEventListener('click', () => {
+      shut();
+      open.focus();
+    });
+    wide.addEventListener('change', shut);
+    shut();
+  }
+</script>
 </Base>

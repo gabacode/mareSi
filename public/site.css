@@ -18,6 +18,18 @@
 .hero--sea .hero__media { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
 .hero-phone { display: flex; justify-content: center; }
 .hero-phone .device { flex: none; width: 272px; height: 560px; box-shadow: 0 0 0 1px rgba(18, 34, 44, .25), 0 32px 64px -24px rgba(8, 47, 75, .5); }
+/* the hero phone can run the web app itself: Prova l'app qui swaps the screenshot for web.maresi.app in an iframe,
+   laid out at 320px and scaled to the 256px screen; desktop only, and nothing loads until it is asked for */
+.hero-phone { flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--s-3); }
+.live-app .device__screen { position: relative; }
+.live-app__open { position: absolute; left: 50%; bottom: 72px; translate: -50% 0; white-space: nowrap;
+  box-shadow: 0 12px 28px -10px rgba(8, 47, 75, .55); }
+.live-app__frame { --s: .8; position: absolute; top: 0; left: 0; width: 320px; height: calc(100% / var(--s)); border: 0;
+  background: #ffffff; transform: scale(var(--s)); transform-origin: 0 0; opacity: 0; transition: opacity .25s ease; }
+.live-app.is-live .live-app__frame { opacity: 1; }
+.live-app__close { min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: 999px; background: rgba(255, 255, 255, .85);
+  color: var(--ink); font: inherit; font-size: var(--t-small); cursor: pointer; }
+.live-app__close:hover { background: #ffffff; }
 @media (min-width: 1024px) and (max-width: 1279px) { .hero--sea { --sea-h: 42%; } .hero--sea .hero__text { grid-column: 1 / span 6; } }
 @media (max-width: 1023px) { .hero-phone { width: 100%; } .hero-phone .device { width: 224px; height: 460px; } }
 @media (max-width: 639px) {
@@ -41,6 +53,7 @@
 .dati-text > * + * { margin-top: var(--s-5); }
 .legend { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: var(--s-3); }
 .legend li { display: flex; align-items: center; gap: var(--s-3); }
+.legend__count { flex: none; min-width: 5ch; font-weight: 600; font-variant-numeric: tabular-nums; }
 .legend__dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 .legend__dot--open { background: #3399cc; }
 .legend__dot--pollution { background: #ec2f2f; }
