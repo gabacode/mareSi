@@ -8,45 +8,54 @@
 .hero { position: relative; }
 .hero > .wrap { position: relative; z-index: 1; }
 
-/* the hero stands in an illustrated sea with the phone flat beside the words: the sky is the hero's background, the far
-   water (back.svg) and the front swell (front.svg) are its ::before and ::after; the sea's foot is the page's white, so
-   it breaks into the next section. Asked for by the client: as the hero scrolls away, the far water sinks behind the
-   front swell (a scroll-driven transform, compositor only; still under reduced motion and where unsupported) */
-.hero--sea { --sea-h: 50%; overflow: clip; view-timeline: --hero block;
+/* the hero is the whole first screen: sky above, the sea from just under the words to the screen's foot, the phone
+   between them playing a recorded film of the app. --ph, the phone's height, follows the screen's height; on a desk the
+   words and the phone sit together in the middle. --horizon (set by the inline script under the hero, a percentage
+   without it) puts the sea's top under the words, or a third down the phone when they stack.
+   Asked for by the client: as the hero scrolls away the far water (back.svg, ::before) drifts right and sinks a little
+   and the front swell (front.svg, ::after) drifts left, a scroll-driven transform on the compositor; both are 20%
+   wider than the screen so no edge shows, and both stay still under reduced motion and where unsupported */
+.hero--sea { --horizon: 64%; --ph: clamp(440px, calc(100svh - var(--nav) - var(--hgap) - var(--hpadb)), 740px);
+  overflow: clip; view-timeline: --hero block;
   background: radial-gradient(50% 46% at 78% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #f7fcff 0%, #e8f5fc 52%, #d3ecf8 100%); }
-.hero--sea::before, .hero--sea::after { content: ""; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--sea-h);
-  background: center bottom / 100% 100% no-repeat; pointer-events: none; }
+.hero--sea::before, .hero--sea::after { content: ""; position: absolute; z-index: 0; top: var(--horizon); bottom: 0; left: -10%; right: -10%;
+  background: center top / 100% 100% no-repeat; pointer-events: none; }
 .hero--sea::before { background-image: url(/images/sea/back.svg); }
 .hero--sea::after { background-image: url(/images/sea/front.svg); }
-@keyframes sea-sink { to { transform: translateY(40%); } }
+@keyframes sea-back { to { transform: translate(5%, 14%); } }
+@keyframes sea-front { to { transform: translateX(-7%); } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .hero--sea::before { will-change: transform; animation: sea-sink linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+    .hero--sea::before, .hero--sea::after { will-change: transform; animation: sea-back linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+    .hero--sea::after { animation-name: sea-front; }
   }
 }
 .hero--sea .hero__grid { align-items: start; }
 .hero--sea .hero__media { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-.hero-phone { display: flex; justify-content: center; }
-.hero-phone .device { flex: none; width: 272px; height: 560px; box-shadow: 0 0 0 1px rgba(18, 34, 44, .25), 0 32px 64px -24px rgba(8, 47, 75, .5); }
-/* the hero phone can run the web app itself: Prova l'app qui swaps the screenshot for web.maresi.app in an iframe,
-   laid out at 320px and scaled to the 256px screen; desktop only, and nothing loads until it is asked for */
-.hero-phone { flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--s-3); }
-.live-app .device__screen { position: relative; }
-.live-app__open { position: absolute; left: 50%; bottom: 72px; translate: -50% 0; white-space: nowrap;
-  box-shadow: 0 12px 28px -10px rgba(8, 47, 75, .55); }
-.live-app__frame { --s: .8; position: absolute; top: 0; left: 0; width: 320px; height: calc(100% / var(--s)); border: 0;
-  background: #ffffff; transform: scale(var(--s)); transform-origin: 0 0; opacity: 0; transition: opacity .25s ease; }
-.live-app.is-live .live-app__frame { opacity: 1; }
-.live-app__close { min-height: 44px; padding: 0 var(--s-4); border: 0; border-radius: 999px; background: rgba(255, 255, 255, .85);
-  color: var(--ink); font: inherit; font-size: var(--t-small); cursor: pointer; }
-.live-app__close:hover { background: #ffffff; }
-@media (min-width: 1024px) and (max-width: 1279px) { .hero--sea { --sea-h: 42%; } .hero--sea .hero__text { grid-column: 1 / span 6; } }
-@media (max-width: 1023px) { .hero-phone { width: 100%; } .hero-phone .device { width: 224px; height: 460px; } }
+.hero-phone { position: relative; display: flex; justify-content: center; }
+.hero-phone .device { flex: none; height: var(--ph); width: auto; aspect-ratio: 272 / 560; padding: max(5px, calc(var(--ph) * .0143)); border-radius: calc(var(--ph) * .057);
+  box-shadow: 0 0 0 1px rgba(18, 34, 44, .25), 0 32px 64px -24px rgba(8, 47, 75, .5); }
+.hero-phone .device__screen { position: relative; border-radius: calc(var(--ph) * .043); }
+.demo__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+.demo.is-playing .demo__video { opacity: 1; }
+.demo__toggle { position: absolute; z-index: 2; left: calc(50% + var(--ph) * .2429 + var(--s-4)); top: calc(var(--ph) - 44px); display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .82); color: var(--ink);
+  box-shadow: 0 6px 16px -8px rgba(8, 47, 75, .5); cursor: pointer; }
+.demo__toggle:hover { background: #ffffff; }
+.demo__toggle[hidden] { display: none; }
+.demo__icon { width: 16px; height: 16px; fill: currentColor; }
+.demo__toggle[aria-pressed="false"] .demo__icon--play, .demo__toggle[aria-pressed="true"] .demo__icon--pause { display: none; }
+@media (min-width: 1024px) {
+  .hero--sea .hero__grid { height: 100%; grid-template-rows: auto; align-content: center; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .hero--sea .hero__text { grid-column: 1 / span 6; } }
+@media (max-width: 1023px) {
+  .hero--sea { --horizon: 60%; --ph: clamp(400px, calc(100svh - 564px), 640px); }
+  .hero-phone { width: 100%; }
+}
 @media (max-width: 639px) {
-  .hero--sea { --sea-h: 46%; }
-  .hero-phone .device { height: clamp(200px, calc(100svh - 520px), 336px); width: auto; aspect-ratio: 164 / 336; padding: 6px; border-radius: 26px; }
-  .hero-phone .device__screen { border-radius: 20px; }
+  .hero--sea { --horizon: 62%; --bar: 0px; --ph: clamp(240px, calc(100svh - 520px), 420px); }
 }
 
 .platform { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin: var(--s-6) 0 0; font-size: var(--t-small); color: var(--muted); }

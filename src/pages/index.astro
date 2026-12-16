@@ -81,7 +81,7 @@ const press = [
 <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 <!-- type: software
      deal: hero split, nav nav-centre (its words removed at the client's request), close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark the client's dolphin logo, palette the client's own blues (start.mjs brand), type geist, radius round, ground painting
-     effect: none moving; the client asked for big still waves: the hero stands in an illustrated sea (one SVG as its CSS background) with the client's phone flat beside the words, and the step panels are the same sea
+     effect: asked for by the client: an illustrated sea fills the hero's foot (back.svg and front.svg, its ::before and ::after) and drifts sideways as the hero scrolls away; the client's phone stands beside the words playing a recorded film of the app (public/video/maresi-demo.mp4, made with tools/demo-film); the step panels are the same sea
      moments: counter-rolls in #dati (iris-opens dealt first, dealt again: its ring caused a 0.4 layout shift) -->
 <header class="nav nav--simple">
   <div class="wrap nav__bar">
@@ -109,14 +109,34 @@ const press = [
         </p>
       </div>
       <div class="hero__media span-6 start-7 hero-phone" data-visual>
-        <div class="device live-app" data-live-app={WEB_APP}>
-          <div class="device__screen"><Image src={mappaItalia} alt="La mappa di MareSì: la costa italiana disegnata dalle aree di balneazione, azzurre dove si può fare il bagno" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" /></div>
-          <button class="btn btn--primary live-app__open" type="button" hidden>Prova l'app qui</button>
+        <div class="device demo" role="img" aria-label="MareSì in uso: si cerca Mondello, si apre la scheda della spiaggia con l'ultima analisi e la si guarda sulla mappa delle aree di balneazione">
+          <div class="device__screen"><Image src={mappaItalia} alt="" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" /><video class="demo__video" src="/video/maresi-demo.mp4" width="640" height="1360" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-source="client" data-subject="MareSì in uso"></video></div>
         </div>
-        <button class="live-app__close" type="button" hidden>Chiudi l'app</button>
+        <button class="demo__toggle" type="button" aria-pressed="false" aria-label="Pausa" hidden><svg class="demo__icon demo__icon--pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="demo__icon demo__icon--play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .6.7 1 1.2.6l7.2-4.8c.4-.3.4-.9 0-1.2L6.2 2.6C5.7 2.2 5 2.6 5 3.2Z"/></svg></button>
       </div>
     </div></div>
   </section>
+  <script is:inline>
+    (() => {
+      const hero = document.querySelector('.hero--sea');
+      const text = hero && hero.querySelector('.hero__text');
+      const media = hero && hero.querySelector('.hero__media .device');
+      if (!hero || !text || !media || !('ResizeObserver' in window)) return;
+      const place = () => {
+        const top = hero.getBoundingClientRect().top;
+        const t = text.getBoundingClientRect();
+        const m = media.getBoundingClientRect();
+        const stacked = m.top >= t.bottom;
+        const line = stacked ? m.top + m.height * 0.3 : t.bottom - 12;
+        hero.style.setProperty('--horizon', Math.round(line - top) + 'px');
+      };
+      place();
+      const watch = new ResizeObserver(place);
+      watch.observe(hero);
+      watch.observe(text);
+      watch.observe(media);
+    })();
+  </script>
 
   <section class="section" id="come-funziona" style="--hm: 2" aria-labelledby="come-h">
     <div class="wrap">
@@ -269,38 +289,35 @@ const press = [
 
 
 <script>
-  const device = document.querySelector<HTMLElement>('[data-live-app]');
-  const open = device?.querySelector<HTMLButtonElement>('.live-app__open');
-  const close = device?.parentElement?.querySelector<HTMLButtonElement>('.live-app__close');
-  const screen = device?.querySelector<HTMLElement>('.device__screen');
-  const wide = window.matchMedia('(min-width: 1024px) and (min-height: 640px)');
-  if (device && open && close && screen) {
-    let frame: HTMLIFrameElement | null = null;
-    const shut = () => {
-      frame?.remove();
-      frame = null;
-      device.classList.remove('is-live');
-      close.hidden = true;
-      open.hidden = !wide.matches;
+  const film = document.querySelector<HTMLVideoElement>('.demo__video');
+  const toggle = document.querySelector<HTMLButtonElement>('.demo__toggle');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (film && toggle && !still && !saveData) {
+    let paused = false;
+    let inView = true;
+    const sync = () => {
+      toggle.setAttribute('aria-pressed', String(paused));
+      if (!paused && inView && !document.hidden) {
+        film.preload = 'auto';
+        film.play().catch(() => {});
+      } else {
+        film.pause();
+      }
     };
-    open.addEventListener('click', () => {
-      frame = document.createElement('iframe');
-      frame.className = 'live-app__frame';
-      frame.title = "MareSì, l'app web";
-      frame.allow = 'geolocation';
-      frame.src = device.dataset.liveApp + '/';
-      frame.addEventListener('load', () => device.classList.add('is-live'), { once: true });
-      screen.append(frame);
-      open.hidden = true;
-      close.hidden = false;
-      frame.focus();
+    film.addEventListener('playing', () => film.closest('.demo')?.classList.add('is-playing'), { once: true });
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      sync();
     });
-    close.addEventListener('click', () => {
-      shut();
-      open.focus();
-    });
-    wide.addEventListener('change', shut);
-    shut();
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    }).observe(film);
+    document.addEventListener('visibilitychange', sync);
+    toggle.hidden = false;
+    if (document.readyState === 'complete') sync();
+    else window.addEventListener('load', sync, { once: true });
   }
 </script>
 </Base>
