@@ -5,10 +5,8 @@ import mappaItalia from '../assets/screens/mappa-italia.png';
 import ricerca from '../assets/screens/ricerca.png';
 import mappaPalermo from '../assets/screens/mappa-palermo.png';
 import spiaggia from '../assets/screens/spiaggia.png';
-import gabriele from '../assets/team/gabriele-scalici.jpg';
-import davide from '../assets/team/davide-giunta.jpg';
-import mediterraneo from '../assets/press/ilMediterraneo24.png';
 import minimappa from '../assets/screens/minimappa.png';
+import mediterraneo from '../assets/press/ilMediterraneo24.png';
 
 const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.koucee.maresi';
 const WEB_APP = 'https://web.maresi.app';
@@ -49,6 +47,12 @@ const dayMonth = (iso: string) => new Intl.DateTimeFormat('it-IT', { day: 'numer
 const season = `Stagione ${stats.sample.start.slice(0, 4)}: dal ${dayMonth(stats.sample.start)} al ${dayMonth(stats.sample.end)}`;
 const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
 const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as const, quality: 80 };
+const edges = Array.from({ length: 12 }, (_, i) => i + 1);
+const press = [
+  { outlet: 'Palermo Today', title: "MareSì, l'app di due palermitani per tracciare i divieti di balneazione di tutte le spiagge d'Italia", url: 'https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html', action: "Leggi l'articolo", logo: { src: '/images/press/palermo-today.svg', width: 246, height: 30 } },
+  { outlet: 'TGR Sicilia', title: 'Maresì, una app per sapere se ti puoi fare il bagno', url: 'https://www.rainews.it/tgr/sicilia/video/2022/05/sic-maresi-app-sapere-puoi-fare-bagno-e79b1552-5f6a-49b4-9842-6d273eb4227f.html', action: 'Guarda il servizio', logo: { src: '/images/press/tgr-sicilia.svg', width: 84, height: 40 } },
+  { outlet: 'Il Mediterraneo 24', title: "Dov'è meglio fare il bagno? Te lo dice un'app", url: 'https://www.ilmediterraneo24.it/in-sicilia/sicilia/dove-meglio-fare-il-bagno-te-lo-dice-unapp/', action: "Leggi l'articolo", logo: null },
+];
 ---
 <Base
   title="MareSì: l'app sulla qualità del mare in Italia"
@@ -56,36 +60,16 @@ const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as cons
   moments={['counter-rolls']}
 >
 <!-- type: software
-     deal: hero split, nav nav-centre, close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark the client's dolphin logo, palette the client's own blues (start.mjs brand), type geist, radius round, ground painting
-     effect: gradient-mesh in the hero frame; card grounds painterly-landscape in #come-funziona
+     deal: hero split, nav nav-centre (its words removed at the client's request), close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark the client's dolphin logo, palette the client's own blues (start.mjs brand), type geist, radius round, ground painting
+     effect: gradient-mesh in the hero frame, behind the client's phone (a CSS 3D model the client asked for); card grounds painterly-landscape in #come-funziona
      moments: counter-rolls in #dati (iris-opens dealt first, dealt again: its ring caused a 0.4 layout shift) -->
-<header class="nav nav--centre">
+<header class="nav nav--simple">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Vai al contenuto</a>
     <a class="nav__logo" href="#top"><img class="brand-mark" src="/logo.svg" alt="" width="28" height="32">MareSì</a>
-    <nav class="nav__links" aria-label="Principale">
-      <div class="nav__item"><a class="nav__link" href="#come-funziona">Funzioni</a></div>
-      <div class="nav__item">
-        <a class="nav__link" href="#dati">Dati <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3">
-              <p class="t-label">Da dove arrivano</p>
-              <a href="#dati">Il Portale Acque<span>Le analisi del Ministero</span></a>
-              <a href={DATA_REPO}>Il codice su GitHub<span>Come leggiamo i dati</span></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#team">Team</a></div>
-      <div class="nav__item"><a class="nav__link" href="#stampa">Stampa</a></div>
-    </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href={PLAY_STORE}>Scarica l'app</a>
+      <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android</a>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
   </div>
 </header>
 
@@ -96,14 +80,31 @@ const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as cons
         <h1 id="hero-h">L'app sulla qualità del mare in Italia</h1>
         <p class="hero__lead">MareSì ti dice se una spiaggia è balneabile, con l'ultima analisi del Ministero della Salute su E. coli ed enterococchi intestinali.</p>
         <div class="btn-row">
-          <a class="btn btn--primary" href={PLAY_STORE}>Scarica l'app<Fragment set:html={arrow} /></a>
+          <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
           <a class="btn btn--secondary" href={WEB_APP}>Apri l'app web</a>
         </div>
+        <p class="platform">
+          <span class="platform__item"><img src="/assets/icons/android.svg" alt="" width="28" height="16">Da Android 7.0</span>
+          <span class="platform__item"><img src="/assets/icons/google-play-icon.svg" alt="" width="15" height="16">Gratis su Google Play</span>
+        </p>
       </div>
       <div class="hero__media span-6 start-7 hero-stage" data-fx="gradient-mesh" data-fx-seed="7" data-visual>
-        <div class="device device--hero" role="img" aria-label="La mappa di MareSì: la costa italiana disegnata dalle aree di balneazione, azzurre dove si può fare il bagno">
-          <div class="device__screen">
-            <Image src={mappaItalia} alt="" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" />
+        <div class="phone3d-wrap">
+          <div class="phone3d" role="img" aria-label="Un telefono Android con la mappa di MareSì: la costa italiana disegnata dalle aree di balneazione, azzurre dove si può fare il bagno">
+            <div class="phone3d__body">
+              {edges.map((i) => <span class="phone3d__edge" style={`--z: ${-i}px`}></span>)}
+              <span class="phone3d__back"></span>
+              <span class="phone3d__key phone3d__key--power"></span>
+              <span class="phone3d__key phone3d__key--volume"></span>
+              <div class="phone3d__face">
+                <div class="phone3d__screen">
+                  <Image src={mappaItalia} alt="" {...screen} loading="eager" fetchpriority="high" data-source="client" data-subject="la mappa dell'app MareSì" />
+                </div>
+                <span class="phone3d__camera"></span>
+                <span class="phone3d__glare"></span>
+              </div>
+            </div>
+            <span class="phone3d__shadow"></span>
           </div>
         </div>
         <div class="ly-float">
@@ -180,7 +181,7 @@ const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as cons
             <li><span class="legend__dot legend__dot--pollution" aria-hidden="true"></span>Temporaneamente vietata per inquinamento</li>
             <li><span class="legend__dot legend__dot--other" aria-hidden="true"></span>Temporaneamente vietata per altri motivi</li>
           </ul>
-          <p class="dati-links"><a class="link" href={PORTALE}>Apri il Portale Acque</a><a class="link" href={DATA_REPO}>Leggi il codice su GitHub</a></p>
+          <p class="dati-links"><a class="link" href={PORTALE}>Apri il Portale Acque</a><a class="link" href={DATA_REPO}>Accedi ai dati</a></p>
         </div>
         <div class="span-6 start-7">
           <div class="quality" role="img" aria-label={`L'ultima analisi di ${titleCase(stats.sample.nome)}: E. coli ${stats.sample.ec} su un limite di ${stats.sample.limEc}, enterococchi ${stats.sample.ei} su ${stats.sample.limEi}`}>
@@ -205,33 +206,27 @@ const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as cons
     </div>
   </section>
 
-  <section class="section" id="team" aria-labelledby="team-h">
+  <section class="section" id="stampa" aria-labelledby="stampa-h">
     <div class="wrap">
-      <div class="grid">
-        <div class="span-5 team-text">
-          <h2 id="team-h">Chi fa MareSì</h2>
-          <p>MareSì è un progetto di Koucee: due amici siciliani, uno sviluppatore e un designer, che passano l'estate al mare con la famiglia.</p>
-          <p class="desk-link"><a class="link" href="https://koucee.com">Visita il sito di Koucee</a></p>
-        </div>
-        <a class="tile span-3 start-7 team-tile" href="https://www.linkedin.com/in/gabriele-scalici/">
-          <div class="tile__media"><Image src={gabriele} alt="Gabriele Scalici" widths={[302, 604]} sizes="(max-width: 639px) 165px, 302px" format="webp" quality={80} data-source="client" data-subject="Gabriele Scalici" /></div>
-          <p class="tile__name">Gabriele Scalici</p>
-          <p class="tile__facts">Sviluppo dell'app e dei dati</p>
-        </a>
-        <a class="tile span-3 team-tile" href="https://www.linkedin.com/in/davide-giunta-222aa41b4/">
-          <div class="tile__media"><Image src={davide} alt="Davide Giunta" widths={[302, 604]} sizes="(max-width: 639px) 165px, 302px" format="webp" quality={80} data-source="client" data-subject="Davide Giunta" /></div>
-          <p class="tile__name">Davide Giunta</p>
-          <p class="tile__facts">Design dell'esperienza</p>
-        </a>
+      <div class="section-head">
+        <h2 id="stampa-h">Dicono di noi</h2>
       </div>
-      <div class="press" id="stampa">
-        <p class="t-label muted">Ne hanno parlato</p>
-        <ul class="press__logos grid">
-          <li class="span-4"><a href="https://www.palermotoday.it/social/app-mare-si-palermitani-divieti-balneazione.html" aria-label="Palermo Today"><img src="/images/press/palermo-today.svg" alt="" width="246" height="30" loading="lazy"></a></li>
-          <li class="span-4"><a href="https://www.rainews.it/tgr/sicilia/video/2022/05/sic-maresi-app-sapere-puoi-fare-bagno-e79b1552-5f6a-49b4-9842-6d273eb4227f.html" aria-label="TGR Sicilia"><img src="/images/press/tgr-sicilia.svg" alt="" width="84" height="40" loading="lazy"></a></li>
-          <li class="span-4"><a href="https://www.ilmediterraneo24.it/in-sicilia/sicilia/dove-meglio-fare-il-bagno-te-lo-dice-unapp/" aria-label="ilMediterraneo24"><Image src={mediterraneo} alt="" width={210} height={35} densities={[1, 2]} format="webp" /></a></li>
-        </ul>
-      </div>
+      <ul class="press-list grid">
+        {press.map((item) => (
+          <li class="span-4">
+            <a class="press-item" href={item.url}>
+              <span class="press-item__logo">
+                {item.logo
+                  ? <img src={item.logo.src} alt={item.outlet} width={item.logo.width} height={item.logo.height} loading="lazy" />
+                  : <Image src={mediterraneo} alt={item.outlet} width={210} height={35} densities={[1, 2]} format="webp" />}
+              </span>
+              <span class="press-item__title">“{item.title}”</span>
+              <span class="press-item__date">{item.outlet}</span>
+              <span class="press-item__action">{item.action}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </main>
@@ -240,27 +235,28 @@ const screen = { widths: [280, 560, 840], sizes: '264px', format: 'webp' as cons
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Scarica MareSì sul tuo telefono</h2>
-        <p class="t-small muted">Gratis su Google Play per Android. Dal computer usa la versione web.</p>
+        <h2 id="close-h">Scarica MareSì sul tuo Android</h2>
+        <p class="platform">
+          <span class="platform__item"><img src="/assets/icons/android.svg" alt="" width="28" height="16" loading="lazy">Da Android 7.0</span>
+          <span class="platform__item"><img src="/assets/icons/google-play-icon.svg" alt="" width="15" height="16" loading="lazy">Gratis su Google Play</span>
+        </p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href={PLAY_STORE}>Scarica l'app<Fragment set:html={arrow} /></a>
+      <a class="btn btn--primary btn--xl btn--wide" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
     </div>
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4">
+        <div class="span-6 stack-4">
           <a class="nav__logo" href="#top"><img class="brand-mark" src="/logo.svg" alt="" width="28" height="32" loading="lazy">MareSì</a>
-          <p class="footer__lede">Le acque di balneazione italiane, in un'app.</p>
         </div>
         <div class="span-2 footer__col"><h3>Funzioni</h3><ul><li><a href="#come-funziona">Come si usa</a></li><li><a href={WEB_APP}>Apri l'app web</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dati</h3><ul><li><a href={PORTALE}>Apri il Portale Acque</a></li><li><a href={DATA_REPO}>Leggi il codice su GitHub</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Team</h3><ul><li><a href="#team">Chi fa MareSì</a></li><li><a href="https://koucee.com">Visita il sito di Koucee</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Stampa</h3><ul><li><a href="#stampa">Ne hanno parlato</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Dati</h3><ul><li><a href={PORTALE}>Apri il Portale Acque</a></li><li><a href={DATA_REPO}>Accedi ai dati</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Stampa</h3><ul><li><a href="#stampa">Dicono di noi</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
       </div>
       <div class="footer__legal">
         <span>&copy; 2026 Koucee &nbsp; <a href="/privacy">Privacy</a></span>
         <div class="socials">
-          <a href="https://www.instagram.com/kouceestudio/" aria-label="Koucee su Instagram"><svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
-          <a href="https://www.facebook.com/koucee" aria-label="Koucee su Facebook"><svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+          <a href="https://www.instagram.com/kouceestudio/" aria-label="Koucee su Instagram"><img class="social-icon" src="/assets/icons/instagram.svg" alt="" width="20" height="20" loading="lazy"></a>
+          <a href="https://www.facebook.com/koucee" aria-label="Koucee su Facebook"><img class="social-icon" src="/assets/icons/facebook.svg" alt="" width="20" height="20" loading="lazy"></a>
         </div>
       </div>
     </div>
