@@ -8,12 +8,23 @@
 .hero { position: relative; }
 .hero > .wrap { position: relative; z-index: 1; }
 
-/* the hero stands in an illustrated sea (public/images/sea/hero.svg as its CSS background, under the sky) with the
-   phone flat beside the words; the sea's foot is the page's white, so it breaks into the next section */
-.hero--sea { --sea-h: 50%; overflow: clip;
-  background: url(/images/sea/hero.svg) center bottom / 100% var(--sea-h) no-repeat,
-    radial-gradient(50% 46% at 78% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
+/* the hero stands in an illustrated sea with the phone flat beside the words: the sky is the hero's background, the far
+   water (back.svg) and the front swell (front.svg) are its ::before and ::after; the sea's foot is the page's white, so
+   it breaks into the next section. Asked for by the client: as the hero scrolls away, the far water sinks behind the
+   front swell (a scroll-driven transform, compositor only; still under reduced motion and where unsupported) */
+.hero--sea { --sea-h: 50%; overflow: clip; view-timeline: --hero block;
+  background: radial-gradient(50% 46% at 78% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #f7fcff 0%, #e8f5fc 52%, #d3ecf8 100%); }
+.hero--sea::before, .hero--sea::after { content: ""; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--sea-h);
+  background: center bottom / 100% 100% no-repeat; pointer-events: none; }
+.hero--sea::before { background-image: url(/images/sea/back.svg); }
+.hero--sea::after { background-image: url(/images/sea/front.svg); }
+@keyframes sea-sink { to { transform: translateY(40%); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hero--sea::before { will-change: transform; animation: sea-sink linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+  }
+}
 .hero--sea .hero__grid { align-items: start; }
 .hero--sea .hero__media { background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
 .hero-phone { display: flex; justify-content: center; }
