@@ -78,8 +78,19 @@
 #come-funziona .panel { --p-h: 336px; }
 #come-funziona .panel--sea { background: url(/images/sea/panel.svg) center bottom / 100% 44% no-repeat, linear-gradient(180deg, #f4fbfe 0%, #dcf0f9 100%); }
 .step-device { --ax: calc(50% - 140px); --ay: 40px; }
-@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ay-sm: 24px; } #come-funziona .stage > .step-device { left: 0; right: 0; display: flex; justify-content: center; } }
-@media (min-width: 640px) and (max-width: 1279px) { #come-funziona { --h: 2 } }
+@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ay-sm: 24px; } }
+/* each step's phone is centred in its panel at every width and narrows with a narrow card, keeping its proportions */
+#come-funziona .stage > .step-device { left: 0; right: 0; display: flex; justify-content: center; }
+#come-funziona .step-device .device { width: min(280px, calc(100% - 48px)); height: auto; aspect-ratio: 280 / 570; }
+/* the three steps stay side by side from 860px: the kit sends span-4 cards with a panel two-up at 1024-1279 and one
+   per row under 1024 (for small interface pieces), which left a lone full-width card and a screen of white under it.
+   A phone screenshot scales cleanly, so the row holds, its three panels one height and level */
+@media (min-width: 860px) {
+  #come-funziona > .wrap > .grid > .card.span-4 { grid-column: auto / span 4; }
+  #come-funziona > .wrap > .grid { align-items: stretch; }
+  #come-funziona .card > .panel { flex: none; margin-top: auto; }
+  #come-funziona .card > p:has(+ .panel) { margin-bottom: 24px; }
+}
 @media (min-width: 640px) and (max-width: 1023px) { #come-funziona .panel { --p-h: 320px; } }
 
 .dati-text > * + * { margin-top: var(--s-5); }
