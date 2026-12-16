@@ -172,3 +172,14 @@ footer.closing.closing--sea > .wrap { row-gap: calc(var(--wave-h) + var(--s-6));
 .closing--sea .closing__links::after { z-index: -1; top: 0; bottom: -100vh; background: #082f4b; }
 .closing--sea .closing__links a { color: var(--ink); }
 .closing--sea .closing__links a:hover { color: var(--action); }
+
+/* the second hero action is a real outlined button, the primary's shape and height, so it reads on the sky, over the
+   swells and on the navy foot alike (the dealt "arrow" look made it a faint underlined link) */
+.hero--sea .btn-row > .btn--secondary { padding-inline: var(--s-5); border: 1.5px solid var(--action); color: var(--action);
+  background: rgba(255, 255, 255, .6); text-decoration: none; }
+.hero--sea .btn-row > .btn--secondary:hover { background: #fff; border-color: var(--action); text-decoration: none; }
+@media (max-width: 1023px) {
+  .hero--sea .hero__cta .btn-row > .btn--secondary { border-color: rgba(242, 249, 253, .72); color: #f2f9fd; background: transparent;
+    text-decoration: none; }
+  .hero--sea .hero__cta .btn-row > .btn--secondary:hover { border-color: #f2f9fd; background: rgba(242, 249, 253, .1); }
+}

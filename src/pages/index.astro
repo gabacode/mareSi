@@ -88,7 +88,7 @@ const press = [
     <a class="skip-link" href="#top">Vai al contenuto</a>
     <a class="nav__logo" href="#top"><img class="brand-mark" src="/logo.svg" alt="" width="28" height="32">MareSì</a>
     <div class="nav__actions">
-      <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android</a>
+      <a class="btn btn--primary" href={PLAY_STORE} target="_blank" rel="noopener">Scarica per Android</a>
     </div>
   </div>
 </header>
@@ -101,8 +101,8 @@ const press = [
         <p class="hero__lead">MareSì ti dice se una spiaggia è balneabile, con l'ultima analisi del Ministero della Salute su E. coli ed enterococchi intestinali.</p>
         <div class="hero__cta">
           <div class="btn-row">
-            <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
-            <a class="btn btn--secondary" href={WEB_APP}>Apri l'app web</a>
+            <a class="btn btn--primary" href={PLAY_STORE} target="_blank" rel="noopener">Scarica per Android<Fragment set:html={arrow} /></a>
+            <a class="btn btn--secondary" href={WEB_APP} target="_blank" rel="noopener">Accedi dal web</a>
           </div>
           <p class="platform">
             <span class="platform__item"><img src="/assets/icons/android.svg" alt="" width="28" height="16">Da Android 7.0</span>
@@ -209,7 +209,7 @@ const press = [
             <li><span class="legend__count">{number(stats.status.pollution)}</span> <span class="legend__dot legend__dot--pollution" aria-hidden="true"></span>Temporaneamente vietata per inquinamento</li>
             <li><span class="legend__count">{number(stats.status.other)}</span> <span class="legend__dot legend__dot--other" aria-hidden="true"></span>Temporaneamente vietata per altri motivi</li>
           </ul>
-          <p class="dati-links"><a class="link" href={PORTALE}>Apri il Portale Acque</a><a class="link" href={DATA_REPO}>Accedi ai dati</a></p>
+          <p class="dati-links"><a class="link" href={PORTALE} target="_blank" rel="noopener">Apri il Portale Acque</a><a class="link" href={DATA_REPO} target="_blank" rel="noopener">Accedi ai dati</a></p>
         </div>
         <div class="span-6 start-7">
           <div class="quality">
@@ -220,7 +220,7 @@ const press = [
               <p class="quality__meta">Ultima analisi: {sampleDate}</p>
               <p class="quality__meta">{season}</p>
             </div>
-            <a class="quality__maplink" href={`${WEB_APP}/map?loc=${SAMPLE_BEACH}`} aria-label={`Mostra ${titleCase(stats.sample.nome)} sulla mappa`}><Image class="quality__map" src={minimappa} alt="" widths={[524, 1048]} sizes="(max-width: 639px) 294px, 524px" format="webp" quality={80} data-source="client" data-subject="la mappa di una spiaggia nell'app MareSì" /></a>
+            <a class="quality__maplink" href={`${WEB_APP}/map?loc=${SAMPLE_BEACH}`} target="_blank" rel="noopener" aria-label={`Mostra ${titleCase(stats.sample.nome)} sulla mappa`}><Image class="quality__map" src={minimappa} alt="" widths={[524, 1048]} sizes="(max-width: 639px) 294px, 524px" format="webp" quality={80} data-source="client" data-subject="la mappa di una spiaggia nell'app MareSì" /></a>
             <table class="quality__table">
               <caption class="sr-only">{`Ultima analisi di ${titleCase(stats.sample.nome)}, ${sampleDate}`}</caption>
               <thead><tr><th scope="col">Batteri</th><th scope="col">Valore</th><th scope="col">Limite</th></tr></thead>
@@ -241,7 +241,7 @@ const press = [
       <ul class="press-list">
         {press.map((item) => (
           <li>
-            <a class:list={['press-item', { 'press-item--lead': item.lead }]} href={item.url} aria-label={`${item.outlet}: ${item.action.toLowerCase()}`}>
+            <a class:list={['press-item', { 'press-item--lead': item.lead }]} href={item.url} target="_blank" rel="noopener" aria-label={`${item.outlet}: ${item.action.toLowerCase()}`}>
               {item.logo
                 ? <img src={item.logo.src} alt="" width={item.logo.width} height={item.logo.height} loading="lazy" />
                 : <Image src={mediterraneo} alt="" width={280} height={47} densities={[1, 2]} format="webp" />}
@@ -263,22 +263,22 @@ const press = [
           <span class="platform__item"><img src="/assets/icons/google-play-icon.svg" alt="" width="15" height="16" loading="lazy">Gratis su Google Play</span>
         </p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
+      <a class="btn btn--primary btn--xl btn--wide" href={PLAY_STORE} target="_blank" rel="noopener">Scarica per Android<Fragment set:html={arrow} /></a>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-6 stack-4">
           <a class="nav__logo" href="#top"><img class="brand-mark" src="/logo.svg" alt="" width="28" height="32" loading="lazy">MareSì</a>
         </div>
-        <div class="span-2 footer__col"><h3>Funzioni</h3><ul><li><a href="#come-funziona">Come si usa</a></li><li><a href={WEB_APP}>Apri l'app web</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Dati</h3><ul><li><a href={PORTALE}>Apri il Portale Acque</a></li><li><a href={DATA_REPO}>Accedi ai dati</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Funzioni</h3><ul><li><a href="#come-funziona">Come si usa</a></li><li><a href={WEB_APP} target="_blank" rel="noopener">Accedi dal web</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Dati</h3><ul><li><a href={PORTALE} target="_blank" rel="noopener">Apri il Portale Acque</a></li><li><a href={DATA_REPO} target="_blank" rel="noopener">Accedi ai dati</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Stampa</h3><ul><li><a href="#stampa">Dicono di noi</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2022–{new Date().getFullYear()} <a href="https://www.koucee.com">Koucee</a> &nbsp; <a href="/privacy">Privacy</a></span>
+        <span>&copy; 2022–{new Date().getFullYear()} <a href="https://www.koucee.com" target="_blank" rel="noopener">Koucee</a> &nbsp; <a href="/privacy">Privacy</a></span>
         <div class="socials">
-          <a href="https://www.instagram.com/kouceestudio/" aria-label="Koucee su Instagram"><img class="social-icon" src="/assets/icons/instagram.svg" alt="" width="20" height="20" loading="lazy"></a>
-          <a href="https://www.facebook.com/koucee" aria-label="Koucee su Facebook"><img class="social-icon" src="/assets/icons/facebook.svg" alt="" width="20" height="20" loading="lazy"></a>
+          <a href="https://www.instagram.com/kouceestudio/" target="_blank" rel="noopener" aria-label="Koucee su Instagram"><img class="social-icon" src="/assets/icons/instagram.svg" alt="" width="20" height="20" loading="lazy"></a>
+          <a href="https://www.facebook.com/koucee" target="_blank" rel="noopener" aria-label="Koucee su Facebook"><img class="social-icon" src="/assets/icons/facebook.svg" alt="" width="20" height="20" loading="lazy"></a>
         </div>
       </div>
     </div>
