@@ -19,7 +19,7 @@
   overflow: clip; view-timeline: --hero block;
   background: radial-gradient(50% 46% at 78% 30%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #f7fcff 0%, #e8f5fc 52%, #d3ecf8 100%); }
-.hero--sea::before, .hero--sea::after { content: ""; position: absolute; z-index: 0; top: var(--horizon); bottom: 0; left: -10%; right: -10%;
+.hero--sea::before, .hero--sea::after { content: ""; position: absolute; z-index: 0; top: var(--horizon); bottom: var(--sea-foot, 0px); left: -10%; right: -10%;
   background: center top / 100% 100% no-repeat; pointer-events: none; }
 .hero--sea::before { background-image: url(/images/sea/back.svg); }
 .hero--sea::after { background-image: url(/images/sea/front.svg); }
@@ -50,8 +50,20 @@
   .hero--sea .hero__grid { height: 100%; grid-template-rows: auto; align-content: center; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .hero--sea .hero__text { grid-column: 1 / span 6; } }
+/* stacked (under 1024): the words, the phone standing in the sea, then the buttons on the sea's dark foot, centred.
+   The foot is the front swell's last colour; its navy runs edge to edge (a box-shadow, clipped 20px above the buttons)
+   and the sea's layers stop where it starts (--sea-foot, set by the same script) */
 @media (max-width: 1023px) {
-  .hero--sea { --horizon: 60%; --ph: clamp(400px, calc(100svh - 564px), 640px); }
+  .hero--sea { --horizon: 60%; --ph: clamp(380px, calc(100svh - 560px), 640px); }
+  .hero--sea .hero__grid { row-gap: 0; }
+  .hero--sea .hero__text { display: contents; }
+  .hero--sea .hero__grid > *, .hero--sea .hero__text > * { grid-column: 1 / -1; }
+  .hero--sea .hero__media { order: 1; margin-top: var(--s-6); }
+  .hero--sea .hero__cta { order: 2; width: 100%; position: relative; margin-top: var(--s-6); text-align: center;
+    background: #082f4b; box-shadow: 0 0 0 100vmax #082f4b; clip-path: inset(-20px -100vmax -100vmax -100vmax);
+    --ink: #f2f9fd; --muted: #b8dcef; --line: rgba(242, 249, 253, .16); --line-strong: rgba(242, 249, 253, .34); color: var(--ink); }
+  .hero--sea .hero__cta .btn-row { justify-content: center; }
+  .hero--sea .hero__cta .platform { justify-content: center; }
   .hero-phone { width: 100%; }
 }
 @media (max-width: 639px) {
@@ -66,9 +78,9 @@
 #come-funziona .panel { --p-h: 336px; }
 #come-funziona .panel--sea { background: url(/images/sea/panel.svg) center bottom / 100% 44% no-repeat, linear-gradient(180deg, #f4fbfe 0%, #dcf0f9 100%); }
 .step-device { --ax: calc(50% - 140px); --ay: 40px; }
-@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ax: calc(50% - 140px); --ay-sm: 24px; } }
+@media (max-width: 639px) { #come-funziona .panel { --p-h: 260px; } .step-device { --ay-sm: 24px; } #come-funziona .stage > .step-device { left: 0; right: 0; display: flex; justify-content: center; } }
 @media (min-width: 640px) and (max-width: 1279px) { #come-funziona { --h: 2 } }
-@media (min-width: 640px) and (max-width: 1023px) { #come-funziona .panel { --p-h: calc((200svh - 920px) / 3); } }
+@media (min-width: 640px) and (max-width: 1023px) { #come-funziona .panel { --p-h: 320px; } }
 
 .dati-text > * + * { margin-top: var(--s-5); }
 .legend { list-style: none; padding: 0; margin-bottom: 0; display: grid; gap: var(--s-3); }
@@ -125,3 +137,30 @@
 .nav--simple .nav__actions { margin-left: auto; }
 @media (min-width: 640px) and (max-width: 1023px) { .quality__maplink { display: none; } }
 @media (min-width: 1024px) and (max-height: 760px) { .quality__maplink { display: none; } }
+
+/* under 1024 every section is as tall as what it holds (the kit holds each to one or two screens, which left whole
+   empty screens on a phone and a narrow window): asked for by the client on 2026-12-16 */
+@media (max-width: 1023px) {
+  main > :is(section, .section):not(.hero, .section--hero), footer.closing { min-height: 0; }
+  main > :is(section, .section).g2m > :is(.wrap, .container) { grid-template-rows: auto auto; row-gap: var(--s-8); }
+}
+/* on a desk the step cards grow with the screen and the press list sits in the middle of what the heading leaves */
+@media (min-width: 1024px) {
+  #come-funziona .panel { --p-h: clamp(336px, calc(100svh - 500px), 480px); }
+  #stampa > .wrap { display: flex; flex-direction: column; }
+  #stampa .press-list { margin-block: auto; }
+}
+
+/* the close ends the page in the hero's sea: the call to action in the sky, the swells rising from the links, the
+   links on the sea's navy foot, which runs edge to edge and down to the page's end */
+.closing--sea { --wave-h: clamp(150px, 16vw, 260px); overflow: clip;
+  background: linear-gradient(180deg, #f7fcff 0%, #e8f5fc 55%, #d3ecf8 100%); }
+footer.closing.closing--sea > .wrap { row-gap: calc(var(--wave-h) + var(--s-6)); }
+.closing--sea .closing__links { position: relative; padding-top: var(--s-6); background: #082f4b;
+  --ink: #eef7fc; --muted: #a9cfe4; --action: #9bd5f3; --line: rgba(238, 247, 252, .16); --line-strong: rgba(238, 247, 252, .32); color: var(--ink); }
+.closing--sea .closing__links::before, .closing--sea .closing__links::after { content: ""; position: absolute; left: 50%; width: 120vw; translate: -50% 0; pointer-events: none; }
+.closing--sea .closing__links::before { bottom: calc(100% - 1px); height: var(--wave-h);
+  background: url(/images/sea/front.svg) center top / 100% 100% no-repeat, url(/images/sea/back.svg) center top / 100% 100% no-repeat; }
+.closing--sea .closing__links::after { z-index: -1; top: 0; bottom: -100vh; background: #082f4b; }
+.closing--sea .closing__links a { color: var(--ink); }
+.closing--sea .closing__links a:hover { color: var(--action); }

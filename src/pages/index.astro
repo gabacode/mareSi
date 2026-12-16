@@ -99,14 +99,16 @@ const press = [
       <div class="hero__text span-5">
         <h1 id="hero-h">L'app sulla qualità del mare in Italia</h1>
         <p class="hero__lead">MareSì ti dice se una spiaggia è balneabile, con l'ultima analisi del Ministero della Salute su E. coli ed enterococchi intestinali.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
-          <a class="btn btn--secondary" href={WEB_APP}>Apri l'app web</a>
+        <div class="hero__cta">
+          <div class="btn-row">
+            <a class="btn btn--primary" href={PLAY_STORE}>Scarica per Android<Fragment set:html={arrow} /></a>
+            <a class="btn btn--secondary" href={WEB_APP}>Apri l'app web</a>
+          </div>
+          <p class="platform">
+            <span class="platform__item"><img src="/assets/icons/android.svg" alt="" width="28" height="16">Da Android 7.0</span>
+            <span class="platform__item"><img src="/assets/icons/google-play-icon.svg" alt="" width="15" height="16">Gratis su Google Play</span>
+          </p>
         </div>
-        <p class="platform">
-          <span class="platform__item"><img src="/assets/icons/android.svg" alt="" width="28" height="16">Da Android 7.0</span>
-          <span class="platform__item"><img src="/assets/icons/google-play-icon.svg" alt="" width="15" height="16">Gratis su Google Play</span>
-        </p>
       </div>
       <div class="hero__media span-6 start-7 hero-phone" data-visual>
         <div class="device demo" role="img" aria-label="MareSì in uso: si cerca Mondello, si apre la scheda della spiaggia con l'ultima analisi e la si guarda sulla mappa delle aree di balneazione">
@@ -122,19 +124,22 @@ const press = [
       const text = hero && hero.querySelector('.hero__text');
       const media = hero && hero.querySelector('.hero__media .device');
       if (!hero || !text || !media || !('ResizeObserver' in window)) return;
+      const cta = hero.querySelector('.hero__cta');
       const place = () => {
-        const top = hero.getBoundingClientRect().top;
-        const t = text.getBoundingClientRect();
+        const h = hero.getBoundingClientRect();
+        const c = cta.getBoundingClientRect();
         const m = media.getBoundingClientRect();
-        const stacked = m.top >= t.bottom;
-        const line = stacked ? m.top + m.height * 0.3 : t.bottom - 12;
-        hero.style.setProperty('--horizon', Math.round(line - top) + 'px');
+        const stacked = m.bottom <= c.top;
+        const line = stacked ? m.top + m.height * 0.3 : Math.max(text.getBoundingClientRect().bottom, c.bottom) - 12;
+        hero.style.setProperty('--horizon', Math.round(line - h.top) + 'px');
+        hero.style.setProperty('--sea-foot', stacked ? Math.round(h.bottom - c.top + 18) + 'px' : '0px');
       };
       place();
       const watch = new ResizeObserver(place);
       watch.observe(hero);
       watch.observe(text);
       watch.observe(media);
+      watch.observe(cta);
     })();
   </script>
 
@@ -255,7 +260,7 @@ const press = [
   </section>
 </main>
 
-<footer class="footer closing" id="contact" aria-labelledby="close-h">
+<footer class="footer closing closing--sea" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
