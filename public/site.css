@@ -15,9 +15,8 @@
 .closing .platform { margin-top: var(--s-4); }
 
 .hero-stage { overflow: hidden; }
-.hero-stage .ly-float { width: 240px; }
 .phone3d-wrap { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.phone3d { --s: 1; position: relative; width: 280px; height: 570px; perspective: 1600px; transform: translateX(104px) scale(var(--s)); }
+.phone3d { --s: 1; position: relative; width: 280px; height: 570px; perspective: 1600px; transform: translateX(16px) scale(var(--s)); }
 .phone3d__body { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(9deg) rotateY(-24deg) rotateZ(3deg); }
 .phone3d__edge { position: absolute; inset: 0; border-radius: 42px; transform: translateZ(var(--z));
   background: linear-gradient(90deg, #36586d 0%, #1b3341 18%, #12222c 50%, #1b3341 82%, #4a7088 100%); }
@@ -46,7 +45,7 @@
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(.88); opacity: .75; }
 }
-@media (max-width: 1279px) { .phone3d { --s: .9; transform: translateX(40px) scale(var(--s)); } .hero-stage .ly-float { display: none; } }
+@media (max-width: 1279px) { .phone3d { --s: .9; transform: translateX(12px) scale(var(--s)); } }
 @media (max-width: 1023px) { .phone3d { --s: .62; transform: scale(var(--s)); } }
 @media (max-width: 639px) {
   .phone3d-wrap { place-items: start center; padding-top: var(--s-5); }

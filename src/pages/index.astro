@@ -17,7 +17,6 @@ const SAMPLE_BEACH = 2384;
 const fallback = {
   areas: 4743,
   regions: 19,
-  version: '2026-12-10T13:11:03',
   sample: { nome: 'Anti Piazza Valdesi', comune: 'Palermo', sigla: 'PA', ec: 10, ei: 10, limEc: 500, limEi: 200, data: '05/10/2026', start: '2026-05-01', end: '2026-10-31' },
 };
 let stats = fallback;
@@ -28,7 +27,6 @@ try {
   stats = {
     areas: data.areas.length,
     regions: new Set(data.areas.map((area: { regione: number }) => area.regione)).size,
-    version: data.version,
     sample: beach && beach.ultimaAnalisi
       ? { nome: beach.nome, comune: beach.comune, sigla: beach.siglaProvincia, ec: beach.valoreEc, ei: beach.valoreEi, limEc: beach.limiteEc, limEi: beach.limiteEi, data: beach.ultimaAnalisi, start: beach.dataInizioStagioneBalneare, end: beach.dataFineStagioneBalneare }
       : fallback.sample,
@@ -42,7 +40,6 @@ const dateLong = (value: Date) => new Intl.DateTimeFormat('it-IT', { day: 'numer
 const titleCase = (value: string) => value.toLowerCase().replace(/(^|[\s'(-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 const [day, month, year] = stats.sample.data.split('/').map(Number);
 const sampleDate = dateLong(new Date(Date.UTC(year, month - 1, day, 12)));
-const updated = dateLong(new Date(stats.version + 'Z'));
 const dayMonth = (iso: string) => new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }).format(new Date(iso + 'T12:00:00Z'));
 const seasonYear = stats.sample.start.slice(0, 4);
 const now = Date.now();
@@ -128,10 +125,6 @@ const press = [
             <span class="phone3d__shadow"></span>
           </div>
         </div>
-        <div class="ly-float">
-          <div class="ly-float__row"><span>Portale Acque</span><span>giornalmente</span></div>
-          <div class="ly-float__title">Dati aggiornati il <span data-updated>{updated}</span></div>
-        </div>
       </div>
     </div></div>
   </section>
@@ -192,7 +185,7 @@ const press = [
     <div class="wrap grid">
         <div class="span-5 dati-text">
           <h2 id="dati-h">I dati del Ministero della Salute. <span class="muted">Controllati giornalmente.</span></h2>
-          <p>MareSì legge giornalmente il Portale Acque: lo stato di ogni area di mare e di lago e le analisi di ogni campione. Dati aggiornati il <span data-updated>{updated}</span>.</p>
+          <p>MareSì legge giornalmente il Portale Acque: lo stato di ogni area di mare e di lago e le analisi di ogni campione.</p>
           <div class="stats" data-moment="counter-rolls">
             <div class="stat"><p class="t-stat">{number(stats.areas)}</p><p class="t-small muted"><span class="sr-only">{number(stats.areas)} </span>aree di balneazione</p></div>
             <div class="stat"><p class="t-stat">{stats.regions}</p><p class="t-small muted"><span class="sr-only">{stats.regions} </span>regioni</p></div>
@@ -285,13 +278,6 @@ const press = [
   </div>
 </footer>
 
-<script is:inline>
-fetch('https://api.maresi.app/v2/database/info').then(r => r.ok ? r.json() : null).then(info => {
-  if (!info || !info.timestamp) return;
-  const text = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' }).format(new Date(info.timestamp + 'Z'));
-  document.querySelectorAll('[data-updated]').forEach(el => { el.textContent = text; });
-}).catch(() => {});
-</script>
 <script is:inline>
 (() => {
   const it = { 'Pause animation': "Metti in pausa l'animazione", 'Play animation': "Riprendi l'animazione" };
