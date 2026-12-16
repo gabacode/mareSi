@@ -1,0 +1,81 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  moments?: string[];
+}
+const { title, description, path = '/', moments = [] } = Astro.props;
+const site = Astro.site ?? new URL('https://maresi.app');
+const canonical = new URL(path, site).href;
+const share = new URL('/share.jpg', site).href;
+---
+<!doctype html>
+<html lang="it" data-type="software" data-radius="round" data-ground="painting" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="MareSì">
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={share}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style is:inline>
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/geist-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+</style>
+<link rel="stylesheet" href="/assets/system.css">
+<link rel="stylesheet" href="/assets/ui/cards.css">
+<link rel="stylesheet" href="/assets/motion/motion.css">
+<link rel="stylesheet" href="/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/assets/layout/layout.css">
+<link rel="stylesheet" href="/assets/icons/icon.css">
+<style is:inline>
+:root {
+  --p-bg: #ffffff; --p-surface: #f1f6f9; --p-ink: #12222c; --p-muted: #5b6770;
+  --p-accent: #1f7aad; --p-accent-ink: #ffffff; --p-action: #1f7aad; --p-action-ink: #ffffff;
+  --p-inv-bg: #12222c; --p-inv-surface: #202f39; --p-inv-ink: #ffffff; --p-inv-muted: #9ca3a8;
+  --p-inv-accent: #1f7aad; --p-inv-accent-ink: #ffffff; --p-inv-action: #1f7aad; --p-inv-action-ink: #ffffff;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-text: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/base.css">
+{moments.map((id) => <link rel="stylesheet" href={`/assets/moments/${id}/moment.css`} />)}
+<link rel="stylesheet" href="/site.css">
+<script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script is:inline src="/assets/backgrounds/backgrounds.js"></script>
+{moments.length > 0 && (
+  <Fragment>
+    <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+    <link rel="modulepreload" href="/assets/moments/moments.js">
+    <link rel="modulepreload" href="/assets/moments/lib.js">
+    {moments.map((id) => <link rel="modulepreload" href={`/assets/moments/${id}/moment.js`} />)}
+  </Fragment>
+)}
+<slot name="head" />
+</head>
+<body>
+<slot />
+<script is:inline type="module" src="/assets/system.js"></script>
+<script is:inline type="module" src="/assets/motion/motion.js"></script>
+<script is:inline type="module" src="/assets/layout/layout.js"></script>
+</body>
+</html>

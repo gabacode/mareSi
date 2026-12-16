@@ -50,6 +50,20 @@ Ringrazio mio figlio per avermi dato l'ispirazione a scrivere questo programma, 
 
 ---
 
+# Il sito
+
+Il sito di maresi.app è fatto con [Astro](https://astro.build): pagine statiche, senza framework JavaScript nel browser. Netlify lo pubblica con `npm run build` (configurazione in `netlify.toml`).
+
+```
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # crea dist/
+```
+
+Serve Node 22.23 o più recente. Le cifre in pagina (numero di aree, regioni, l'analisi di esempio) vengono lette dall'API di MareSì a ogni build.
+
+---
+
 # Licenza
 
 Tutti i contenuti del sito sono messi a disposizione con licenza [CC-BY 3.0](http://creativecommons.org/licenses/by/3.0/it/legalcode).

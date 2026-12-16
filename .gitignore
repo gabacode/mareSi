@@ -1,6 +1,7 @@
 node_modules/
-.cache/
-public
+dist/
+.astro/
 .env
-
 .idea
+.taste-skill/
+shots/
